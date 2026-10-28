@@ -77,6 +77,12 @@ bind \cxo fzf-github-open-issue
 bind \cxz 'cat ~/.zsh_history | fzf-tmux | read -l result; and commandline "$result"'
 bind \cx\cb git-switch-prev
 
+# junegunn/fzf-git.sh
+# if status is-interactive
+#     set -l fzf_git_fish "$HOME/ghq/github.com/junegunn/fzf-git.sh/fzf-git.fish"
+#     test -f "$fzf_git_fish"; and source "$fzf_git_fish"
+# end
+
 function fzf-select-from-git-status
     set -l root (git rev-parse --show-superproject-working-tree --show-toplevel | head -1)
     set -l list (git status --porcelain | fzf-tmux -m | awk -F ' ' '{print $NF}' | sed -e "s|^|$root/|g" | tr '\n' ' ')
