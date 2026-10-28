@@ -204,6 +204,42 @@ set -g fish_user_paths /usr/local/sbin $fish_user_paths
 starship init fish | source
 # eval (direnv hook fish)
 
+# forgit
+set -gx FORGIT_SWITCH_BRANCH_BRANCH_GIT_OPTS '--all --sort=-committerdate --sort=refname:rstrip=-2'
+source (brew --prefix forgit)/share/forgit/forgit.plugin.fish
+
+function __forgit_picker --argument-names action
+    if contains -- "$action" worktree switch_branch reflog log
+        # Picker logs and previews should not inherit interactive signature display.
+        set -l config_count 0
+        if set -q GIT_CONFIG_COUNT
+            set config_count $GIT_CONFIG_COUNT
+        end
+        set -lx GIT_CONFIG_COUNT (math $config_count + 1)
+        set -lx "GIT_CONFIG_KEY_$config_count" log.showSignature
+        set -lx "GIT_CONFIG_VALUE_$config_count" false
+        if test "$action" = worktree
+            forgit::worktree
+        else
+            git-forgit $action
+        end
+    else
+        git-forgit $action
+    end
+    commandline -f repaint
+end
+
+if status is-interactive
+    for mode in default insert
+        bind -M $mode ctrl-g,ctrl-g cancel
+        for entry in b:switch_branch w:worktree h:log t:checkout_tag l:reflog s:stash_show
+            set -l mapping (string split : $entry)
+            bind -M $mode "ctrl-g,$mapping[1]" "__forgit_picker $mapping[2]"
+            bind -M $mode "ctrl-g,ctrl-$mapping[1]" "__forgit_picker $mapping[2]"
+        end
+    end
+end
+
 ### MANAGED BY RANCHER DESKTOP START (DO NOT EDIT)
 set --export --prepend PATH "/Users/risou/.rd/bin"
 ### MANAGED BY RANCHER DESKTOP END (DO NOT EDIT)
