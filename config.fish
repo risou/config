@@ -206,6 +206,7 @@ starship init fish | source
 
 # forgit
 set -gx FORGIT_SWITCH_BRANCH_BRANCH_GIT_OPTS '--all --sort=-committerdate --sort=refname:rstrip=-2'
+set -gx FORGIT_WORKTREE_FZF_OPTS "--delimiter='\] /[^ ]*/| (\x1b\[[0-9;]*m)*\(|\)(\x1b\[[0-9;]*m)* ' --with-nth='{1}] ({3}) {2} {4..}'"
 source (brew --prefix forgit)/share/forgit/forgit.plugin.fish
 
 function __forgit_picker --argument-names action
