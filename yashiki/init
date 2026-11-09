@@ -142,7 +142,6 @@ yashiki rule-add --app-name Obsidian tags 4
 yashiki rule-add --app-name Arc tags 8
 yashiki rule-add --app-name "Google Chrome" tags 16
 yashiki rule-add --app-name WezTerm tags 32
-yashiki rule-add --app-name cmux tags 64
 yashiki rule-add --app-id org.mozilla.firefox --subrole AXUnknown ignore # Firefox popups
 
 yashiki rule-add --app-name ChatGPT tags 1
