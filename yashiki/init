@@ -1,0 +1,156 @@
+#!/bin/sh
+
+# Extend PATH for custom layout engines
+yashiki add-exec-path /opt/homebrew/bin
+
+YASHIKI_HELPERS="$HOME/.config/yashiki/bin"
+
+# Layout configuration
+# yashiki layout-set-default tatami
+yashiki add-exec-path "$HOME/ghq/github.com/risou/yashiki-layout-shoji/target/release"
+yashiki layout-set-default shoji
+# yashiki layout-set --tags 8 byobu
+yashiki set-outer-gap 8
+yashiki layout-cmd --layout tatami set-inner-gap 8
+yashiki layout-cmd --layout byobu set-padding 40
+
+# Cursor warp
+# yashiki set-cursor-warp on-focus-change
+
+# Auto-raise (focus follows mouse)
+yashiki set-auto-raise enabled --delay 100
+yashiki bind alt-shift-o exec "sh -lc 'if yashiki get-auto-raise | grep -q enabled; then yashiki set-auto-raise disabled; else yashiki set-auto-raise enabled --delay 100; fi'"
+
+# Tags (all 9 tags)
+for i in 1 2 3 4 5 6 7 8 9; do
+  yashiki bind "ctrl-$i" tag-view "$((1 << (i - 1)))"
+  yashiki bind "ctrl-shift-$i" tag-toggle "$((1 << (i - 1)))"
+  yashiki bind "ctrl-alt-$i" exec "$YASHIKI_HELPERS/move_to_tag_and_view.sh $((1 << (i - 1)))"
+  yashiki bind "ctrl-alt-shift-$i" window-toggle-tag "$((1 << (i - 1)))"
+done
+yashiki bind ctrl-left exec "$YASHIKI_HELPERS/view_adjacent_tag.sh prev"
+yashiki bind ctrl-right exec "$YASHIKI_HELPERS/view_adjacent_tag.sh next"
+yashiki bind alt-shift-0 tag-view-last
+
+# active Arc when switch tag  8
+yashiki unbind ctrl-4
+yashiki bind ctrl-4 exec "sh -c 'yashiki tag-view 8; sleep 0.35; open -a Arc'"
+
+# Tag memory
+yashiki declare-mode memory
+yashiki bind alt-shift-y enter-mode memory
+yashiki bind --mode memory escape enter-mode normal
+yashiki bind --mode memory alt-shift-y enter-mode normal
+for i in 1 2 3 4 5 6 7 8 9; do
+  yashiki bind --mode memory "$i" exec "$YASHIKI_HELPERS/memory.sh view $i; yashiki enter-mode normal"
+  yashiki bind --mode memory "shift-$i" exec "$YASHIKI_HELPERS/memory.sh save $i; yashiki enter-mode normal"
+  yashiki bind --mode memory "ctrl-$i" exec "$YASHIKI_HELPERS/memory.sh clear $i; yashiki enter-mode normal"
+done
+
+# skhd-compatible window/display focus
+yashiki bind alt-shift-h window-focus left
+yashiki bind alt-shift-j window-focus down
+yashiki bind alt-shift-k window-focus up
+yashiki bind alt-shift-l window-focus right
+yashiki bind alt-shift-left output-focus prev
+yashiki bind alt-shift-right output-focus next
+yashiki bind alt-shift-up output-focus prev
+yashiki bind alt-shift-down output-focus next
+
+# skhd-compatible window/display moves
+yashiki bind ctrl-alt-h window-swap left
+yashiki bind ctrl-alt-j window-swap down
+yashiki bind ctrl-alt-k window-swap up
+yashiki bind ctrl-alt-l window-swap right
+yashiki bind ctrl-alt-left exec "sh -lc 'yashiki output-send prev && yashiki output-focus prev'"
+yashiki bind ctrl-alt-right exec "sh -lc 'yashiki output-send next && yashiki output-focus next'"
+yashiki bind ctrl-alt-up exec "sh -lc 'yashiki output-send prev && yashiki output-focus prev'"
+yashiki bind ctrl-alt-down exec "sh -lc 'yashiki output-send next && yashiki output-focus next'"
+yashiki bind ctrl-alt-p exec "$YASHIKI_HELPERS/move_to_adjacent_tag.sh prev"
+yashiki bind ctrl-alt-n exec "$YASHIKI_HELPERS/move_to_adjacent_tag.sh next"
+
+# Layout controls
+yashiki bind alt-shift-comma layout-cmd inc-main-count
+yashiki bind alt-shift-period layout-cmd dec-main-count
+yashiki bind alt-shift-n layout-cmd zoom
+yashiki bind alt-shift-b retile
+yashiki bind alt-shift-t exec "$YASHIKI_HELPERS/toggle_layout.sh"
+
+# Window management
+yashiki bind alt-shift-m window-toggle-fullscreen
+yashiki bind alt-shift-f window-toggle-float
+
+# App launchers
+# yashiki bind alt-return exec "open -n /Applications/WezTerm.app"
+# yashiki bind alt-s exec-or-focus --app-name Safari "open -a Safari"
+# yashiki bind alt-c exec-or-focus --app-name "Google Chrome" "open -a 'Google Chrome'"
+# Keybinding modes (river-style)
+yashiki declare-mode resize
+yashiki declare-mode passthrough
+
+# Enter resize/passthrough mode
+yashiki bind alt-shift-r enter-mode resize
+yashiki bind alt-shift-p enter-mode passthrough
+
+# Resize mode: h/j/k/l to adjust layout, escape/return to exit
+yashiki bind --mode resize h layout-cmd dec-main-ratio
+yashiki bind --mode resize l layout-cmd inc-main-ratio
+yashiki bind --mode resize j layout-cmd dec-main-count
+yashiki bind --mode resize k layout-cmd inc-main-count
+yashiki bind --mode resize escape enter-mode normal
+yashiki bind --mode resize return enter-mode normal
+
+# Passthrough mode: all keys pass through, alt-p to exit
+yashiki bind --mode passthrough alt-shift-p enter-mode normal
+
+# Window rules - Float dialogs and utilities
+yashiki rule-add --app-name "1Password" float
+yashiki rule-add --app-name "App Store" float
+yashiki rule-add --app-name Finder float
+yashiki rule-add --app-name "JetBrains Toolbox" float
+yashiki rule-add --app-name "Karabiner-EventViewer" float
+yashiki rule-add --app-name "Karabiner*" float
+yashiki rule-add --app-name "KeyCastr" float
+yashiki rule-add --app-name "Logi Options*" float
+yashiki rule-add --app-name "Raycast" float
+yashiki rule-add --app-name "Structured" float
+yashiki rule-add --app-name "システム設定" float
+yashiki rule-add --app-name "System Settings" float
+yashiki rule-add --app-name "System Preferences" float
+yashiki rule-add --app-id com.1password.1password float
+yashiki rule-add --app-id com.apple.AppStore float
+yashiki rule-add --app-id com.apple.systempreferences float
+yashiki rule-add --app-id org.pqrs.Karabiner-Elements.Settings float
+yashiki rule-add --app-id org.pqrs.Karabiner-EventViewer float
+yashiki rule-add --subrole Dialog float
+yashiki rule-add --subrole FloatingWindow float
+yashiki rule-add --fullscreen-button none float
+yashiki rule-add --subrole Dialog float
+
+# Window rules - Ignore popups (prevents flickering)
+yashiki rule-add --subrole AXUnknown ignore
+yashiki rule-add --close-button none ignore
+
+# Window rules - Activity Monitor should stay fully unmanaged
+yashiki rule-add --app-name "Activity Monitor" ignore
+yashiki rule-add --app-name "アクティビティモニタ" ignore
+yashiki rule-add --app-id com.apple.ActivityMonitor ignore
+
+# Window rules - App-specific
+yashiki rule-add --app-name Slack tags 2
+yashiki rule-add --app-name Obsidian tags 4
+yashiki rule-add --app-name Arc tags 8
+yashiki rule-add --app-name "Google Chrome" tags 16
+yashiki rule-add --app-name WezTerm tags 32
+yashiki rule-add --app-name cmux tags 64
+yashiki rule-add --app-id org.mozilla.firefox --subrole AXUnknown ignore # Firefox popups
+
+yashiki rule-add --app-name ChatGPT tags 1
+yashiki rule-add --app-name Claude tags 1
+yashiki rule-add --app-name Cursor tags 1
+
+# ranma with reap
+yashiki exec --track "ranma start --init $HOME/.config/ranma/yashiki-workspace/init"
+
+# Ghostty Quick Terminal
+# yashiki rule-add --app-id com.mitchellh.ghostty --fullscreen-button disabled ignore

@@ -269,6 +269,17 @@ $ ln -s $(pwd)/.simplebarrc $HOME/.simplebarrc
     - process がセンタリングされている
     - ウィジェットの幅の上限が 160px
 
+# yashiki
+
+このリポジトリのルートで実行する。既存の `~/.config/yashiki/init` がある場合は、先に別名でバックアップする。
+
+```sh
+$ mkdir -p ~/.config/yashiki
+$ ln -s "$(pwd)/yashiki/init" ~/.config/yashiki/init
+```
+
+`init` が参照する `~/.config/yashiki/bin/` のヘルパースクリプトは、このリポジトリでは管理していない。
+
 # sketchybar
 
 - install sketchy-bar-app-font
